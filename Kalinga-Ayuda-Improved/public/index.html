@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalinga Barangay & Lost and Found Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .nav-icon,
+    .directory-heading-icon,
+    .feature-row-icon,
+    .account-icon,
+    .users-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .users-filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .users-section-block {
+      margin-bottom: 22px;
+    }
+
+    .users-section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .users-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .users-section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .users-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="sidebar-toggle" class="secondary icon-btn" aria-label="Toggle sidebar">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <div class="brand-inline">
+        <span class="brand-mark small topbar-brand-icon" aria-hidden="true">
+          <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10l9-6 9 6v10H3V10z" />
+            <path d="M9 20v-6h6v6" />
+          </svg>
+        </span>
+        <div class="topbar-brand-text">
+          <strong>Kalinga</strong>
+          <small>Barangay Services & Community Hub</small>
+        </div>
+      </div>
+    </div>
+    <div id="user-area" class="topbar-right"></div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <main id="auth-view" class="auth-center-stage">
+    <section class="auth-center-card">
+      <aside class="auth-hero-left">
+        <div class="auth-hero-scrim">
+          <div class="auth-hero-content">
+            <span class="auth-badge-pill">INTEGRATED BARANGAY SERVICES</span>
+            <h1>One barangay. <br /><span class="accent-line">Connected services.</span></h1>
+            <p>
+              Access barangay announcements, document requests, community services, public assistance, and lost and found in one place.
+            </p>
+            <ul class="auth-checks">
+              <li>Connected barangay services</li>
+              <li>Official announcements</li>
+              <li>Accessible public information</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <div class="auth-panel-right">
+        <div class="auth-form-box">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="login" role="tab" aria-selected="true">Log in</button>
+            <button type="button" class="tab" data-tab="register" role="tab" aria-selected="false">Create account</button>
+          </div>
+
+          <div class="auth-welcome">
+            <h2>Welcome back</h2>
+            <p>Enter your account details.</p>
+          </div>
+
+          <form id="login-form" class="auth-fields">
+            <label>
+              <span>Full name</span>
+              <input type="text" id="login-identifier" name="fullName" placeholder="Enter your full name" required autocomplete="username" />
+            </label>
+            <label>
+              <span>Password</span>
+              <input type="password" id="login-password" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+            </label>
+            <label class="auth-remember">
+              <input type="checkbox" name="remember" />
+              <span>Keep me logged in for 30 days</span>
+            </label>
+            <button type="submit" class="auth-submit-btn">Log in</button>
+            <button type="button" id="show-forgot" class="auth-forgot-link">Forgot password?</button>
+          </form>
+
+          <form id="register-form" class="auth-fields hidden">
+            <label>
+              <span>Full name</span>
+              <input type="text" name="fullName" required autocomplete="name" />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+            <label>
+              <span>Password</span>
+              <input type="password" name="password" required minlength="6" autocomplete="new-password" />
+            </label>
+            <label>
+              <span>Account type</span>
+              <select name="accountType" id="register-account-type">
+                <option value="resident">Resident</option>
+                <option value="staff">Barangay Staff (Requires Admin Approval)</option>
+              </select>
+            </label>
+            <div id="staff-register-fields" class="hidden">
+              <label>
+                <span>Requested Staff Position</span>
+                <input type="text" name="position" placeholder="e.g., Barangay Secretary, Desk Officer, SPES" />
+              </label>
+              <label>
+                <span>Note for Admin (optional)</span>
+                <input type="text" name="requestNote" placeholder="e.g., Coordinated with barangay admin" />
+              </label>
+            </div>
+            <button type="submit" class="auth-submit-btn">Create account</button>
+          </form>
+
+          <form id="forgot-form" class="auth-fields hidden">
+            <label>
+              <span>Account email</span>
+              <input type="email" name="email" required />
+            </label>
+            <button type="submit" class="auth-submit-btn">Send reset instructions</button>
+            <button type="button" id="back-login" class="auth-forgot-link">Back to login</button>
+          </form>
+
+          <p id="auth-message" class="form-message"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- REQUIRED PROFILE COMPLETION GATE -->
+    <section id="profile-gate-view" class="page-view hidden" style="max-width: 720px; margin: 28px auto; padding: 0 16px;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <small class="eyebrow">PROFILE VERIFICATION REQUIRED</small>
+            <h1 id="profile-gate-title">Complete Your Account Profile</h1>
+            <p id="profile-gate-subtitle" class="muted">
+              Please fill out your full information before accessing barangay features and services.
+            </p>
+          </div>
+        </div>
+        <form id="profile-gate-form" class="stack-form">
+          <div class="form-row-2">
+            <label>
+              <span>Full Name</span>
+              <input type="text" name="fullName" id="gate-fullname" required />
+            </label>
+            <label>
+              <span>Contact Number</span>
+              <input type="tel" name="phone" id="gate-phone" placeholder="09XX XXX XXXX" required />
+            </label>
+          </div>
+          <div id="gate-resident-fields" class="form-row-2">
+            <label>
+              <span>Purok / Sitio / Street Address</span>
+              <input type="text" name="address" id="gate-address" placeholder="e.g., Purok 3, Sampaguita St." />
+            </label>
+            <label>
+              <span>Residency Status</span>
+              <input type="text" name="residencyStatus" id="gate-residency" placeholder="e.g., Permanent Resident" />
+            </label>
+          </div>
+          <div id="gate-staff-fields" class="form-row-2 hidden">
+            <label>
+              <span>Staff Position / Designation</span>
+              <input type="text" name="position" id="gate-position" placeholder="e.g., Barangay Secretary, Desk Officer" />
+            </label>
+            <label>
+              <span>Department / Committee</span>
+              <input type="text" name="department" id="gate-department" placeholder="e.g., Peace & Order, Health, Records" />
+            </label>
+          </div>
+          <label>
+            <span>Emergency Contact / Verification Notes</span>
+            <textarea name="bioOrNotes" id="gate-notes" rows="2" placeholder="Emergency contact person & number, or relevant details"></textarea>
+          </label>
+          <div class="post-actions">
+            <button type="submit" class="primary">Save & Continue to Portal</button>
+          </div>
+          <p id="profile-gate-message" class="form-message message"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="app-shell-layout app-body">
+      <aside class="sidebar">
+        <div class="sidebar-profile">
+          <div id="sidebar-avatar" class="avatar-initials avatar-circle">KD</div>
+          <div class="sidebar-profile-copy">
+            <strong id="sidebar-name">Resident</strong>
+            <small id="sidebar-role">Resident Portal</small>
+          </div>
+        </div>
+
+        <nav class="nav-list main-nav" aria-label="Main navigation">
+          <button type="button" class="nav-item nav-button active" data-view="home">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            </span>
+            <span class="nav-label">Home</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="feed">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <span class="nav-label">Lost & Found</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="appointments">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span class="nav-label">Appointments</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="incidents">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span class="nav-label">Incidents</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="concerns">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="nav-label">Concerns</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="assistance">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <span class="nav-label">Ayuda Assistance</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="announcements">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            </span>
+            <span class="nav-label">Announcements</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="transport">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M9 17.5h6"/><path d="M5 12h11l3 5.5"/><path d="M8 12V7h5l3 5"/></svg>
+            </span>
+            <span class="nav-label">Transport (TODA)</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="groups">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="nav-label">Community Groups</span>
+          </button>
+
+          <button type="button" id="nav-staff" class="nav-item nav-button hidden" data-view="staff">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+            </span>
+            <span class="nav-label">Staff & Attendance</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="messages">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <span class="nav-label">Messages</span>
+            <span id="message-count" class="badge nav-count hidden">0</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="notifications">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+            <span class="nav-label">Notifications</span>
+            <span id="notification-count" class="badge nav-count hidden">0</span>
+          </button>
+
+          <button type="button" class="nav-item nav-button" data-view="account">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span class="nav-label">Claims & Account</span>
+          </button>
+
+          <button type="button" id="nav-users" class="nav-item nav-button hidden" data-view="users">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="nav-label">Users</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <!-- HOME VIEW -->
+        <section id="home-view" class="page-view">
+          <div class="hero-card dashboard-hero">
+            <div>
+              <small class="eyebrow">KALINGA PORTAL</small>
+              <h1 id="dashboard-title">Resident Dashboard</h1>
+              <p id="dashboard-description">Access barangay services, track your requests, and stay informed.</p>
+            </div>
+          </div>
+
+          <section class="panel" id="home-feature-directory">
+            <div class="panel-header">
+              <div class="directory-heading-wrap">
+                <span class="directory-heading-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </span>
+                <div>
+                  <small class="eyebrow">FEATURE DIRECTORY</small>
+                  <h2>Barangay Services & Community Hub</h2>
+                </div>
+              </div>
+              <p class="muted">Click any feature to inspect its metrics and recent records.</p>
+            </div>
+
+            <div class="feature-directory-grid">
+              <button type="button" class="feature-row-card" data-feature="feed">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Lost & Found</strong>
+                  <small id="home-feat-feed">0 reports · 0 claims · 0 unread</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="appointments">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Documents & Appointments</strong>
+                  <small id="home-feat-appointments">0 total · 0 pending</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="incidents">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Incident Reports</strong>
+                  <small id="home-feat-incidents">0 filed · 0 pending</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="concerns">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Community Concerns</strong>
+                  <small id="home-feat-concerns">0 submitted · 0 open</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="assistance">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Ayuda Assistance</strong>
+                  <small id="home-feat-assistance">0 claims · 0 pending</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="announcements">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Announcements & Hotlines</strong>
+                  <small id="home-feat-announcements">0 notices posted</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="transport">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M9 17.5h6"/><path d="M5 12h11l3 5.5"/><path d="M8 12V7h5l3 5"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Transportation (TODA)</strong>
+                  <small id="home-feat-transport">0 TODAs · 0 units available</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+
+              <button type="button" class="feature-row-card" data-feature="groups">
+                <span class="feature-row-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span class="feature-row-body">
+                  <strong>Community Groups</strong>
+                  <small id="home-feat-groups">0 groups · 0 joined</small>
+                </span>
+                <span class="feature-row-action feature-arrow">Inspect →</span>
+              </button>
+            </div>
+          </section>
+
+          <section id="home-feature-inspector" class="panel feature-inspector hidden" aria-live="polite">
+            <div class="inspector-header">
+              <div>
+                <small id="inspector-eyebrow" class="eyebrow">FEATURE INSPECTOR</small>
+                <h2 id="inspector-title">Select a feature</h2>
+                <p id="inspector-subtitle" class="muted">Module summary and records appear here.</p>
+              </div>
+              <div class="inspector-actions">
+                <button type="button" id="inspector-open-tab" class="primary">Open full page</button>
+                <button type="button" id="inspector-close" class="secondary">Close</button>
+              </div>
+            </div>
+
+            <div id="lost-found-inspector-stats" class="inspector-stats-grid hidden">
+              <div class="inspector-stat-card">
+                <span>My reports</span>
+                <strong id="my-report-count">0</strong>
+                <small>Reports you submitted</small>
+              </div>
+              <div class="inspector-stat-card">
+                <span>My claim requests</span>
+                <strong id="my-claim-count">0</strong>
+                <small>Requests you sent or received</small>
+              </div>
+              <div class="inspector-stat-card">
+                <span>Unread notifications</span>
+                <strong id="home-unread-count">0</strong>
+                <small>Updates waiting for you</small>
+              </div>
+            </div>
+
+            <div id="inspector-stats" class="inspector-stats-grid hidden"></div>
+            <div id="inspector-records" class="inspector-records-grid inspector-records"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Latest Barangay Announcements</h2>
+              <button type="button" class="secondary" data-view="announcements">View all</button>
+            </div>
+            <div id="home-announcements-list" class="cards-grid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Your Recent Lost & Found Reports</h2>
+              <button type="button" class="secondary" data-view="feed">Go to feed</button>
+            </div>
+            <div id="home-feed" class="cards-grid"></div>
+          </section>
+
+          <section id="admin-analytics" class="panel hidden">
+            <div class="panel-header">
+              <h2>Administrator Analytics</h2>
+              <button type="button" id="refresh-analytics" class="secondary">Refresh</button>
+            </div>
+            <div id="admin-analytics-cards" class="stats-grid analytics-grid"></div>
+            <div class="charts-grid analytics-panels">
+              <div class="panel subpanel">
+                <h3>Monthly Registrations</h3>
+                <div id="registration-chart" class="bar-chart"></div>
+              </div>
+              <div class="panel subpanel">
+                <h3>Module Activity</h3>
+                <div id="activity-chart" class="bar-chart"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- FEED VIEW (LOST & FOUND) -->
+        <section id="feed-view" class="page-view hidden">
+          <div class="hero-card page-header">
+            <div>
+              <small class="eyebrow recovery-board">LOST & FOUND</small>
+              <h1>Lost & Found</h1>
+              <p>Browse approved reports, search by item or location, or post a report.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="undo-button" class="secondary">Undo last delete</button>
+              <button type="button" id="show-post-form" class="primary">New report</button>
+            </div>
+          </div>
+
+          <section id="post-form-panel" class="panel hidden">
+            <div class="panel-header">
+              <h2>Submit Lost & Found Report</h2>
+              <button type="button" id="close-post-form" class="secondary">Close</button>
+            </div>
+            <form id="post-form" class="stack-form grid-form" enctype="multipart/form-data">
+              <label>
+                <span>Type</span>
+                <select name="item_type" required>
+                  <option value="lost">Lost</option>
+                  <option value="found">Found</option>
+                </select>
+              </label>
+              <label>
+                <span>Item Name</span>
+                <input type="text" name="item_name" required />
+              </label>
+              <label>
+                <span>Location</span>
+                <input type="text" name="location" required />
+              </label>
+              <label>
+                <span>Date</span>
+                <input type="date" name="item_date" required />
+              </label>
+              <label class="span-2">
+                <span>Description</span>
+                <textarea name="description" rows="3" required></textarea>
+              </label>
+              <label>
+                <span>Photo from gallery</span>
+                <input type="file" id="gallery-image" name="image" accept="image/jpeg, image/png, image/webp" />
+              </label>
+              <label>
+                <span>Take photo</span>
+                <input type="file" id="camera-image" accept="image/*" capture="environment" />
+              </label>
+              <div id="image-preview-wrap" class="image-preview-wrap preview-box span-2 hidden">
+                <img id="image-preview" alt="Selected item preview" />
+                <button type="button" id="remove-image" class="secondary">Remove photo</button>
+              </div>
+              <div class="span-2">
+                <button type="submit" class="primary">Submit for approval</button>
+                <p id="post-message" class="form-message message"></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel filter-bar filters">
+            <label class="search-label">
+              <span>Search</span>
+              <input type="search" id="search-input" placeholder="Search items, locations, descriptions..." />
+            </label>
+            <label>
+              <span>From</span>
+              <input type="date" id="from-date" />
+            </label>
+            <label>
+              <span>To</span>
+              <input type="date" id="to-date" />
+            </label>
+            <label>
+              <span>Type</span>
+              <select id="type-filter">
+                <option value="">All types</option>
+                <option value="lost">Lost</option>
+                <option value="found">Found</option>
+              </select>
+            </label>
+            <button type="button" id="apply-filters" class="primary">Filter</button>
+          </section>
+
+          <div id="feed-message" class="form-message message"></div>
+          <div id="feed" class="cards-grid feed"></div>
+
+          <section id="admin-panel" class="panel hidden">
+            <div class="panel-header">
+              <h2>Moderation Queue</h2>
+              <div class="header-actions">
+                <button type="button" id="undo-admin-decision" class="secondary">Undo last decision</button>
+                <button type="button" id="refresh-admin" class="secondary">Refresh queue</button>
+              </div>
+            </div>
+            <div id="moderation-stats" class="stats-grid stats"></div>
+            <div id="queue-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- APPOINTMENTS VIEW -->
+        <section id="appointments-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Documents & Appointments</h1>
+              <p class="muted">Choose a document or service card below to fill out your required request details.</p>
+            </div>
+          </div>
+
+          <section class="panel" id="appointment-services-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Request Documents</h2>
+                <p class="muted">Click any available service card to enter required information.</p>
+              </div>
+            </div>
+            <div id="service-cards-grid" class="service-card-grid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Appointment Records</h2>
+                <p class="muted">Track approval status and Barangay Hall release schedules.</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table id="appointments-table" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Document & Details</th>
+                    <th>Purpose</th>
+                    <th>Submitted</th>
+                    <th>Status & Schedule</th>
+                    <th>Approval & Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appointments-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- INCIDENTS VIEW -->
+        <section id="incidents-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Incident Reports</h1>
+              <p class="muted">File incident or mediation reports and track status updates.</p>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>File Incident Report</h2>
+                <p class="muted">Provide accurate details and a preferred schedule for barangay mediation.</p>
+              </div>
+            </div>
+
+            <form id="incident-form" class="stack-form">
+              <div class="grid-form">
+                <label>
+                  <span>Other Party Name</span>
+                  <input type="text" name="other_party_name" placeholder="Full name of involved party" required />
+                </label>
+                <label>
+                  <span>Incident Category</span>
+                  <select name="category">
+                    <option value="Mediation / Dispute">Mediation / Dispute</option>
+                    <option value="Property / Damage">Property / Damage</option>
+                    <option value="Disturbance / Noise">Disturbance / Noise</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Incident Date</span>
+                  <input type="date" name="incident_date" required />
+                </label>
+                <label>
+                  <span>Preferred Mediation Date</span>
+                  <input type="date" name="preferred_date" required />
+                </label>
+                <label class="span-2">
+                  <span>Incident Location / Area</span>
+                  <input type="text" name="location" placeholder="Street, purok, landmark, or zone" />
+                </label>
+                <label class="span-2">
+                  <span>Description</span>
+                  <textarea name="description" rows="4" placeholder="Describe what happened, when, and any relevant context..." required></textarea>
+                </label>
+              </div>
+
+              <div class="form-actions-end">
+                <button type="reset" class="secondary">Clear</button>
+                <button type="submit" class="primary">Submit incident report</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Incident Records</h2>
+                <p class="muted">Review submitted reports, mediation dates, and resolution updates.</p>
+              </div>
+              <div class="incident-toolbar">
+                <input type="search" id="incident-search-input" placeholder="Search party, case, or details..." aria-label="Search incident records" />
+                <select id="incident-status-filter" aria-label="Filter incidents by status">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="withdrawn">Withdrawn</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="incidents-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- CONCERNS VIEW -->
+        <section id="concerns-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Community Concerns</h1>
+              <p class="muted">Report street lighting, sanitation, drainage, or public safety concerns.</p>
+            </div>
+          </div>
+
+          <section class="panel">
+            <h2>Submit a Concern</h2>
+            <form id="concern-form" class="stack-form" enctype="multipart/form-data">
+              <div class="form-row-2">
+                <label>
+                  <span>Title</span>
+                  <input type="text" name="title" required />
+                </label>
+                <label>
+                  <span>Category</span>
+                  <input type="text" name="category" placeholder="Sanitation, Lighting, Roads..." />
+                </label>
+              </div>
+              <label>
+                <span>Location</span>
+                <input type="text" name="location" required />
+              </label>
+              <label>
+                <span>Description</span>
+                <textarea name="description" rows="3" required></textarea>
+              </label>
+              <label>
+                <span>Attachment Photo (optional)</span>
+                <input type="file" name="image" accept="image/*" />
+              </label>
+              <button type="submit" class="primary">Submit concern</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Submitted Concerns</h2>
+            <div id="concerns-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- ASSISTANCE VIEW -->
+        <section id="assistance-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Ayuda Assistance</h1>
+              <p class="muted">Apply for identity verification, check your program status, and view your private printable claim stub.</p>
+            </div>
+          </div>
+
+          <section class="panel">
+            <h2>Verify Your Ayuda Eligibility</h2>
+            <p class="muted">Enter your name, choose the program, and upload a clear photo of your ID. Even if your name does not exactly match the Ayuda list, you can submit it for manual staff/admin review.</p>
+            <form id="assistance-identity-form" class="stack-form" enctype="multipart/form-data">
+              <div class="form-row-2">
+                <label><span>Full name on your ID</span><input name="full_name" required autocomplete="name" /></label>
+                <label><span>Assistance program</span><select name="program_name" id="assistance-resident-program" required><option value="">Select program</option></select></label>
+              </div>
+              <div class="form-row-2">
+                <label><span>Accepted ID type</span><select name="id_type" required><option value="">Select ID</option><option>Barangay ID</option><option>School ID</option><option>National ID</option><option>PhilHealth ID</option><option>Senior Citizen ID</option><option>Driver's License</option><option>Other government-issued ID</option></select></label>
+                <label class="assistance-file-field"><span>Upload ID photo (JPG, PNG, WEBP; max 5 MB)</span><input type="file" name="id_image" accept="image/jpeg,image/png,image/webp" required /><small class="assistance-file-hint">Choose a clear photo of your accepted ID</small></label>
+              </div>
+              <input type="hidden" name="ocr_text" id="assistance-ocr-text" />
+              <p id="assistance-ocr-status" class="muted">The ID image will be checked for the printed name. Staff will make the final verification.</p>
+              <button type="submit" class="primary">Submit for identity verification</button>
+            </form>
+            <p id="assistance-verification-message" class="form-message message" aria-live="polite"></p>
+          </section>
+          <section class="panel">
+            <h2>My Verified Claim Stub</h2>
+            <div class="form-row-2 assistance-stub-controls">
+              <label><span>Assistance program</span><select id="assistance-stub-program"><option value="">Select program</option></select></label>
+              <div class="assistance-stub-button-wrap"><button type="button" class="secondary" id="load-assistance-stub">View my stub</button></div>
+            </div>
+            <div id="assistance-stub-result" class="stack-list"></div>
+          </section>
+
+          <section id="assistance-staff" class="panel hidden">
+            <nav class="assistance-tabs" role="tablist" aria-label="Ayuda staff sections">
+              <button type="button" class="assistance-tab active" role="tab" aria-selected="true" data-assistance-tab="verification-requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg><span>Verification Requests</span></button>
+              <button type="button" class="assistance-tab" role="tab" aria-selected="false" data-assistance-tab="stub-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Beneficiary Stub Status</span></button>
+            </nav>
+            <div class="assistance-tab-panel active" data-assistance-panel="verification-requests">
+              <div class="assistance-section-heading"><div><h2>Verification Requests</h2><p class="muted">Review submitted IDs—including names that do not match the Ayuda list—and manually approve or reject each request.</p></div></div>
+              <h3>Pending Identity Verification</h3>
+              <p class="muted">Check the submitted ID and beneficiary details. Name mismatches are flagged for manual review; only authorized staff can view ID images.</p>
+              <div id="assistance-identity-requests" class="stack-list"></div>
+            </div>
+            <div class="assistance-tab-panel hidden" data-assistance-panel="stub-status">
+              <div class="assistance-section-heading"><div><h2>Beneficiary Stub Status</h2><p class="muted">Record online stub issuance, in-person release at the Barangay Hall, and completed distribution.</p></div></div>
+              <div class="form-row-2 assistance-directory-search">
+                <label><span>Search beneficiary</span><input id="assistance-staff-search" placeholder="Name, reference, or household" /></label>
+                <div class="assistance-search-action"><label><span>Status filter</span><select id="assistance-staff-status"><option value="">All statuses</option><option value="eligible">Approved</option><option value="pending_verification">Pending verification</option><option value="claimed">Distributed</option></select></label><button type="button" class="secondary" id="assistance-staff-search-button">Search</button></div>
+              </div>
+              <div id="assistance-staff-beneficiaries" class="stack-list"></div>
+            </div>
+          </section>
+
+          <section id="assistance-admin" class="panel hidden">
+            <nav class="assistance-tabs" role="tablist" aria-label="Ayuda administration sections">
+              <button type="button" class="assistance-tab active" role="tab" aria-selected="true" data-assistance-tab="program-setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span>Program Setup</span></button>
+              <button type="button" class="assistance-tab" role="tab" aria-selected="false" data-assistance-tab="bulk-registration"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6"/></svg><span>Bulk Registration</span></button>
+              <button type="button" class="assistance-tab" role="tab" aria-selected="false" data-assistance-tab="program-claimants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Programs &amp; Claimants</span></button>
+              <button type="button" class="assistance-tab" role="tab" aria-selected="false" data-assistance-tab="directory"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10h5"/></svg><span>Beneficiary Directory</span></button>
+              <button type="button" class="assistance-tab" role="tab" aria-selected="false" data-assistance-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-5M13 16V7M18 16v-8"/></svg><span>Reports</span></button>
+            </nav>
+            <div class="assistance-tab-panel active" data-assistance-panel="program-setup">
+              <div class="assistance-section-heading"><div><h2>Program Setup</h2><p class="muted">Create and manage assistance programs and announcements.</p></div></div>
+              <form id="assistance-program-form" class="stack-form">
+                <div class="form-row-2"><label><span>Program name</span><input name="program_name" required placeholder="e.g. Medical Assistance" /></label><label><span>Category</span><select name="category"><option>Financial Assistance</option><option>Medical Assistance</option><option>Educational Assistance</option><option>Senior Citizen Assistance</option><option>Emergency Assistance</option><option>Food Assistance</option><option>General</option></select></label></div>
+                <label><span>Description / instructions</span><textarea name="description" rows="2"></textarea></label>
+                <div class="form-row-2"><label><span>Distribution date</span><input type="date" name="distribution_date" /></label><label><span>Distribution time</span><input type="time" name="distribution_time" /></label></div>
+                <label><span>Distribution location</span><input name="distribution_location" placeholder="Barangay Hall" /></label>
+                <p class="muted assistance-auto-post-note">✓ Saving this program automatically creates or updates its announcement.</p>
+                <button class="primary assistance-action-button" type="submit">Save program &amp; post announcement</button>
+              </form>
+            </div>
+            <div class="assistance-tab-panel hidden" data-assistance-panel="bulk-registration">
+              <div class="assistance-section-heading"><div><h2>Bulk Beneficiary Registration</h2><p class="muted">Register multiple residents under an assistance program.</p></div></div>
+              <form id="beneficiary-bulk-form" class="stack-form">
+                <div class="form-row-2"><label><span>Program name</span><input name="program_name" required placeholder="Must match program name" /></label><label><span>Household reference (optional)</span><input name="household_reference" /></label></div>
+                <label><span>Beneficiary names (one name per line)</span><textarea name="names" rows="6" required placeholder="Maria Santos&#10;Juan Dela Cruz&#10;Ana Reyes"></textarea></label>
+                <p class="muted">Duplicate names within the same program are skipped. Each saved beneficiary receives a unique private reference code.</p>
+                <button type="submit" class="primary">Register all beneficiaries</button>
+              </form>
+              <p id="generated-reference" class="form-message message"></p>
+            </div>
+            <div class="assistance-tab-panel hidden" data-assistance-panel="program-claimants">
+              <div class="assistance-section-heading"><div><h2>Programs &amp; Claimants</h2><p class="muted">Choose a program to see its registered claimants and approve or reject each person.</p></div></div>
+              <div class="assistance-program-list" id="assistance-admin-program-list"></div>
+              <div id="assistance-program-claimants" class="assistance-program-claimants hidden"></div>
+            </div>
+            <div class="assistance-tab-panel hidden" data-assistance-panel="directory">
+              <div class="assistance-section-heading"><div><h2>Beneficiary Directory</h2><p class="muted">Search directly by beneficiary name and filter by approval status.</p></div></div>
+              <div class="form-row-2 assistance-directory-search"><label><span>Beneficiary name</span><input id="assistance-search" placeholder="Enter a name to search" /></label><div class="assistance-search-action"><label><span>Approval status</span><select id="assistance-status-filter"><option value="">All statuses</option><option value="eligible">Approved</option><option value="pending">Pending approval</option><option value="ineligible">Rejected / not eligible</option></select></label><button type="button" class="secondary" id="assistance-search-button">Search</button></div></div>
+              <div id="beneficiaries-list" class="stack-list"></div>
+            </div>
+            <div class="assistance-tab-panel hidden" data-assistance-panel="reports">
+              <div class="assistance-section-heading"><div><h2>Distribution Reports and History</h2><p class="muted">Review approvals, verification staff, stub releases, and completed distributions.</p></div></div>
+              <div id="assistance-report-list" class="stack-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ANNOUNCEMENTS VIEW -->
+        <section id="announcements-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Announcements & Hotlines</h1>
+              <p class="muted">Official notices, schedules, and emergency contact details.</p>
+            </div>
+          </div>
+
+          <section id="barangay-contact-card" class="panel"></section>
+
+          <section id="announcement-admin" class="panel hidden">
+            <h2>Post Announcement</h2>
+            <form id="announcement-form" class="stack-form announcement-composer" enctype="multipart/form-data">
+              <div class="form-row-2">
+                <label>
+                  <span>Title</span>
+                  <input type="text" name="title" required />
+                </label>
+                <label>
+                  <span>Category</span>
+                  <input type="text" name="category" value="General" required />
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>
+                  <span>Priority</span>
+                  <select name="priority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Event Date (optional)</span>
+                  <input type="date" name="event_date" />
+                </label>
+              </div>
+              <label>
+                <span>Details</span>
+                <textarea name="body" rows="4" required placeholder="Write an announcement for residents..."></textarea>
+              </label>
+              <label><span>Add a photo (JPG, PNG, WEBP; max 10 MB)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
+              <label><span>Attach a document (PDF, DOC, DOCX; max 10 MB)</span><input type="file" name="attachment" accept="application/pdf,.doc,.docx" /></label>
+              <div class="emergency-composer">
+                <h3>🚨 Emergency Alerts and Advisories</h3>
+                <p class="muted">Use this for typhoons, floods, fires, earthquakes, landslides, severe weather, utility interruptions, suspensions, and public safety advisories.</p>
+                <div class="form-row-2">
+                  <label><span>Emergency type (leave blank for regular post)</span><select name="emergency_type"><option value="">Regular announcement</option><option>Typhoon / Tropical Cyclone</option><option>Flood / Rising Water</option><option>Fire Incident</option><option>Earthquake Advisory</option><option>Landslide Warning</option><option>Heavy Rain / Thunderstorm</option><option>Power Interruption</option><option>Water Interruption</option><option>Class Suspension</option><option>Work Suspension</option><option>Public Safety Advisory</option></select></label>
+                  <label><span>Severity</span><select name="severity"><option>Low</option><option>Moderate</option><option>High</option><option>Critical</option></select></label>
+                </div>
+                <div class="form-row-2">
+                  <label><span>Expiration date/time</span><input type="datetime-local" name="expires_at" /></label>
+                  <label><span>Official advisory link (optional)</span><input type="url" name="advisory_url" placeholder="https://..." /></label>
+                </div>
+                <label class="inline-check"><input type="checkbox" name="pinned" /> Pin this announcement (Critical alerts are pinned automatically)</label>
+              </div>
+              <button type="submit" class="primary">Publish announcement</button>
+            </form>
+
+            <h2 style="margin-top: 20px;">Update Barangay Info</h2>
+            <form id="barangay-info-form" class="stack-form">
+              <div class="form-row-2">
+                <label><span>Barangay Name</span><input type="text" name="barangay_name" /></label>
+                <label><span>Address</span><input type="text" name="address" /></label>
+              </div>
+              <div class="form-row-2">
+                <label><span>Emergency Hotline</span><input type="text" name="hotline_emergency" /></label>
+                <label><span>Barangay Hotline</span><input type="text" name="hotline_barangay" /></label>
+              </div>
+              <div class="form-row-2">
+                <label><span>Police Hotline</span><input type="text" name="hotline_police" /></label>
+                <label><span>Health Center Hotline</span><input type="text" name="hotline_health" /></label>
+              </div>
+              <div class="form-row-2">
+                <label><span>Facebook URL</span><input type="text" name="facebook_url" /></label>
+                <label><span>Website URL</span><input type="text" name="website_url" /></label>
+              </div>
+              <button type="submit" class="secondary">Save barangay info</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>All Announcements</h2>
+            <div id="announcements-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- TRANSPORT VIEW -->
+        <section id="transport-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Transportation (TODA)</h1>
+              <p class="muted">Check available tricycle units across local TODA groups.</p>
+            </div>
+          </div>
+
+          <section id="transport-admin" class="panel hidden">
+            <h2>Add or Update TODA Availability</h2>
+            <form id="transport-form" class="stack-form">
+              <div class="form-row-2">
+                <label><span>TODA Name</span><input type="text" name="toda_name" required /></label>
+                <label><span>Available Units</span><input type="number" name="available_units" min="0" required /></label>
+              </div>
+              <label><span>Total Units</span><input type="number" name="total_units" min="0" required /></label>
+              <div class="form-row-2"><label><span>TODA contact person</span><input name="contact_name" /></label><label><span>Contact number</span><input name="contact_phone" type="tel" /></label></div>
+              <label><span>Routes / destinations</span><input name="routes" placeholder="e.g. Barangay Hall – Public Market – Terminal" /></label>
+              <div class="form-row-2"><label><span>Estimated waiting time (minutes)</span><input type="number" name="wait_minutes" min="0" value="0" /></label><label><span>Terminal address</span><input name="terminal_address" placeholder="Street / landmark" /></label></div>
+              <div class="form-row-2"><label><span>Terminal latitude (optional)</span><input type="number" step="any" name="latitude" /></label><label><span>Terminal longitude (optional)</span><input type="number" step="any" name="longitude" /></label></div>
+              <label><span>Authorized TODA representative user ID (optional)</span><input type="number" name="owner_user_id" min="1" /></label>
+              <button type="submit" class="primary">Save TODA</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>TODA Availability & Registered Terminals</h2>
+            <p class="muted">Availability history, contact details, routes, and map links are shown for each terminal.</p>
+            <div id="transport-list" class="cards-grid"></div>
+          </section>
+        </section>
+
+        <!-- GROUPS VIEW -->
+        <section id="groups-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Community Groups</h1>
+              <p class="muted">Join neighborhood groups and participate in discussions.</p>
+            </div>
+          </div>
+
+          <section id="group-admin" class="panel">
+            <h2>Suggest a Community Group</h2><p class="muted">Residents can create groups. New groups appear after administrator approval.</p>
+            <form id="group-form" class="stack-form" enctype="multipart/form-data">
+              <label><span>Group Name</span><input type="text" name="name" required /></label>
+              <label><span>Description</span><textarea name="description" rows="2" required></textarea></label>
+              <label><span>Group profile picture (optional)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
+              <button type="submit" class="primary">Create group</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Community Groups</h2>
+            <label><span>Search groups</span><input id="group-search" type="search" placeholder="Search group name or description" /></label>
+            <div id="groups-list" class="cards-grid"></div>
+          </section>
+
+          <section id="group-detail" class="panel hidden">
+            <h2 id="group-detail-title">Group Discussion</h2>
+            <form id="group-post-form" class="stack-form" enctype="multipart/form-data">
+              <input type="text" name="body" placeholder="Write a message to the group..." required />
+              <label><span>Share an image (optional)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
+              <label><span>Share a document (PDF, DOC, DOCX)</span><input type="file" name="document" accept="application/pdf,.doc,.docx" /></label>
+              <label><span>Post type</span><select name="post_type"><option value="discussion">Discussion</option><option value="announcement">Group announcement</option></select></label>
+              <button type="submit" class="primary">Post</button>
+            </form>
+            <form id="group-event-form" class="stack-form"><h3>Schedule a group event</h3><input name="title" placeholder="Event title" required /><input name="event_at" type="datetime-local" required /><textarea name="details" rows="2" placeholder="Event details"></textarea><button type="submit" class="secondary">Schedule event</button></form><div id="group-events" class="stack-list"></div>
+            <div id="group-posts" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- STAFF VIEW -->
+        <section id="staff-view" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Staff Schedule & Attendance</h1>
+              <p class="muted">Digital attendance logbook and editable duty schedules.</p>
+            </div>
+          </div>
+
+          <section id="staff-only-panel" class="panel hidden">
+            <div class="panel-header">
+              <h2>Attendance Logbook</h2>
+              <div class="header-actions">
+                <input type="text" id="attendance-note-input" placeholder="Shift note (optional)..." />
+                <button type="button" id="staff-clock-in" class="primary">Clock in</button>
+                <button type="button" id="staff-clock-out" class="secondary">Clock out</button>
+              </div>
+            </div>
+            <div id="staff-attendance-list" class="stack-list"></div>
+          </section>
+
+          <section id="staff-schedule-panel" class="panel hidden">
+            <div class="panel-header">
+              <h2 id="schedule-form-heading">Add / Update Duty Schedule</h2>
+              <button type="button" id="cancel-edit-schedule" class="secondary hidden">Cancel edit</button>
+            </div>
+            <form id="staff-schedule-form" class="stack-form">
+              <input type="hidden" name="schedule_id" id="schedule-id-input" />
+              <div class="form-row-2">
+                <label>
+                  <span>Work Date</span>
+                  <input type="date" name="work_date" required />
+                </label>
+                <label>
+                  <span>Status</span>
+                  <select name="status">
+                    <option value="available">On Duty / Available</option>
+                    <option value="unavailable">Day Off / Unavailable</option>
+                    <option value="cancelled">Cancelled / Changed</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>
+                  <span>Start Time</span>
+                  <input type="time" name="start_time" required />
+                </label>
+                <label>
+                  <span>End Time</span>
+                  <input type="time" name="end_time" required />
+                </label>
+              </div>
+              <label>
+                <span>Schedule Note / Shift Change Reason</span>
+                <input type="text" name="note" placeholder="e.g., Adjusted shift from 8am to 1pm" />
+              </label>
+              <button type="submit" id="save-schedule-btn" class="primary">Save schedule</button>
+            </form>
+            <h3 style="margin-top: 20px;">Duty Schedules</h3>
+            <div id="staff-schedules-list" class="stack-list"></div>
+          </section>
+
+          <section id="staff-admin" class="panel hidden">
+            <h2>Pending Staff Account Approvals</h2>
+            <div id="staff-requests-list" class="stack-list"></div>
+
+            <h2 style="margin-top: 24px;">Grant Staff Access to Existing Account</h2>
+            <form id="staff-account-form" class="stack-form">
+              <div class="form-row-2">
+                <label>
+                  <span>User ID</span>
+                  <input type="number" name="user_id" required placeholder="e.g., 2" />
+                </label>
+                <label>
+                  <span>Position</span>
+                  <input type="text" name="position" required placeholder="e.g., Barangay Staff" />
+                </label>
+              </div>
+              <button type="submit" class="primary">Grant staff access</button>
+            </form>
+
+            <h2 style="margin-top: 24px;">All Staff Attendance Logs</h2>
+            <div id="admin-staff-attendance-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <!-- MESSAGES VIEW -->
+        <section id="messages-view" class="page-view hidden">
+          <div class="page-header">
+            <h1>Messages</h1>
+          </div>
+          <div class="messages-layout chat-layout-3col">
+            <aside class="panel conversations-pane chat-sidebar">
+              <div class="box-tabs">
+                <button type="button" id="tab-chats" class="primary">Chats</button>
+                <button type="button" id="tab-requests" class="secondary">
+                  Requests <span id="request-count" class="badge hidden">0</span>
+                </button>
+              </div>
+              <div class="filter-pills chat-subtabs">
+                <button type="button" class="chip-btn chat-filter-btn active" data-chat-filter="all">All</button>
+                <button type="button" class="chip-btn chat-filter-btn" data-chat-filter="unread">Unread</button>
+              </div>
+              <div class="search-wrap chat-search-row">
+                <div class="search-input-wrap">
+                  <input type="search" id="search-messages" placeholder="Search conversations..." />
+                  <button type="button" id="clear-search-messages" class="search-clear-btn text-button hidden" aria-label="Clear search">×</button>
+                </div>
+              </div>
+              <div id="conversations-list" class="stack-list conversations-list"></div>
+            </aside>
+
+            <section class="panel thread-pane chat-thread-box">
+              <div id="thread-header" class="thread-header"></div>
+              <div id="messages-thread" class="messages-thread"></div>
+              <form id="message-form" class="message-composer composer-bar hidden">
+                <input type="text" name="body" placeholder="Write a message..." autocomplete="off" />
+                <button type="submit" class="primary composer-send">Send</button>
+              </form>
+            </section>
+
+            <aside class="panel details-pane conversation-details">
+              <h3>Item Details</h3>
+              <div id="conversation-details">
+                <div class="empty">Select a conversation to view item details.</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS VIEW -->
+        <section id="notifications-view" class="page-view hidden">
+          <div class="page-header section-heading">
+            <div>
+              <h2>Notifications</h2>
+              <p class="muted">Stay updated on claims, comments, and requests.</p>
+            </div>
+            <button type="button" id="read-all" class="secondary">Mark all as read</button>
+          </div>
+          <div id="notifications-list" class="stack-list"></div>
+        </section>
+
+        <!-- ACCOUNT & CLAIMS VIEW -->
+        <section id="account-view" class="page-view hidden">
+          <div class="account-header">
+            <div class="account-title-wrap">
+              <span class="account-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <div>
+                <h2>Claims & Account</h2>
+                <p id="account-summary" class="account-subtitle"></p>
+              </div>
+            </div>
+            <span id="account-role-badge" class="account-badge">Resident Account</span>
+          </div>
+
+          <div class="account-grid">
+            <section class="panel">
+              <h2 class="account-subhead">Claim Requests</h2>
+              <div id="claims-list" class="stack-list"></div>
+            </section>
+
+            <div class="account-stack">
+              <section class="panel account-card">
+                <h2 class="account-subhead">Update Email</h2>
+                <form id="email-form" class="stack-form form">
+                  <label><span>New Email</span><input type="email" name="email" required /></label>
+                  <button type="submit" class="primary">Save email</button>
+                </form>
+              </section>
+
+              <section class="panel account-card">
+                <h2 class="account-subhead">Change Password</h2>
+                <form id="change-password-form" class="stack-form form">
+                  <label><span>Current Password</span><input type="password" name="currentPassword" required /></label>
+                  <label><span>New Password</span><input type="password" name="newPassword" required minlength="6" /></label>
+                  <button type="submit" class="primary">Update password</button>
+                </form>
+              </section>
+            </div>
+          </div>
+          <p id="account-message" class="form-message message"></p>
+        </section>
+
+        <!-- USERS VIEW (ADMIN) -->
+        <section id="users-view" class="page-view hidden">
+          <div class="users-header">
+            <div class="users-title-wrap">
+              <span class="users-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <div>
+                <h2>Users</h2>
+                <p class="users-subtitle">Manage registered residents and barangay staff separately.</p>
+              </div>
+            </div>
+
+            <div class="users-toolbar">
+              <div class="users-filter-tabs" role="group" aria-label="Filter users by role">
+                <button type="button" class="chip-btn active" data-user-role-filter="all">All</button>
+                <button type="button" class="chip-btn" data-user-role-filter="staff">Barangay Staff</button>
+                <button type="button" class="chip-btn" data-user-role-filter="resident">Residents</button>
+              </div>
+              <input type="search" id="users-search-input" placeholder="Search users by name..." />
+              <button type="button" id="refresh-users" class="secondary">Refresh</button>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div id="users-list" class="stack-list users-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- REQUIRED APPOINTMENT DETAILS MODAL -->
+  <div id="appointment-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="appt-modal-title">
+      <div class="modal-top post-modal-header">
+        <strong id="appt-modal-title" class="post-modal-heading">Request Document</strong>
+        <button type="button" id="close-appt-modal" class="secondary modal-exit-btn">Close</button>
+      </div>
+      <form id="appointment-form" class="stack-form">
+        <input type="hidden" name="service_type" id="appt-service-type" required />
+        <div class="form-row-2">
+          <label>
+            <span>Full Name *</span>
+            <input type="text" name="full_name" id="appt-full-name" required />
+          </label>
+          <label>
+            <span>Contact Number *</span>
+            <input type="tel" name="contact_number" id="appt-contact-number" placeholder="09XX XXX XXXX" required />
+          </label>
+        </div>
+        <label>
+          <span>Purok / Sitio / Street Address *</span>
+          <input type="text" name="address" id="appt-address" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Preferred Date *</span>
+            <input type="date" name="appointment_date" id="appt-date" required />
+          </label>
+          <label>
+            <span>Preferred Time *</span>
+            <select name="appointment_time" id="appt-time" required>
+              <option value="">Select time slot</option>
+              <option value="08:30">08:30 AM</option>
+              <option value="09:30">09:30 AM</option>
+              <option value="10:30">10:30 AM</option>
+              <option value="13:30">01:30 PM</option>
+              <option value="14:30">02:30 PM</option>
+              <option value="15:30">03:30 PM</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Purpose *</span>
+          <textarea name="purpose" id="appt-purpose" rows="3" required placeholder="State why you need this document or service..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-appt-btn" class="secondary">Cancel</button>
+          <button type="submit" class="primary">Submit request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REQUEST SENT CONFIRMATION MODAL -->
+  <div id="request-sent-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card small-modal request-sent-card" role="dialog" aria-modal="true">
+      <div class="request-sent-icon" aria-hidden="true">✓</div>
+      <h3>Request Sent!</h3>
+      <p class="muted">Your request has been received and is awaiting admin approval.</p>
+      <div class="modal-actions confirm-modal-actions">
+        <button type="button" id="request-sent-ok" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST DETAIL MODAL -->
+  <div id="post-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card post-modal" role="dialog" aria-modal="true">
+      <div class="modal-top post-modal-header">
+        <span class="modal-spacer"></span>
+        <strong class="post-modal-heading">Report Details</strong>
+        <button type="button" id="close-post-modal" class="secondary modal-exit-btn">Close</button>
+      </div>
+      <div id="post-modal-body"></div>
+      <div id="post-detail-panel" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- CLAIM MODAL -->
+  <div id="claim-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card claim-modal" role="dialog" aria-modal="true">
+      <div class="modal-top post-modal-header">
+        <span class="modal-spacer"></span>
+        <strong class="post-modal-heading">Request Claim</strong>
+        <button type="button" id="close-claim-modal" class="secondary modal-exit-btn">Close</button>
+      </div>
+      <form id="claim-modal-form" class="stack-form form">
+        <label>
+          <span>Message to poster</span>
+          <textarea id="claim-message-input" rows="3" required></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-claim-btn" class="secondary">Cancel</button>
+          <button type="submit" class="primary">Send claim request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card claim-modal" role="dialog" aria-modal="true">
+      <div class="modal-top post-modal-header">
+        <span class="modal-spacer"></span>
+        <strong class="post-modal-heading">Confirm Action</strong>
+        <button type="button" id="close-confirm-modal" class="secondary modal-exit-btn">Close</button>
+      </div>
+      <p id="confirm-modal-message" class="confirm-modal-message">Are you sure?</p>
+      <div class="modal-actions confirm-modal-actions">
+        <button type="button" id="cancel-confirm-btn" class="secondary">Cancel</button>
+        <button type="button" id="confirm-modal-yes" class="primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (typeof window.id === "undefined") {
+      window.id = function id(selector) {
+        return document.getElementById(String(selector || "").replace(/^#/, ""));
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const accountTypeSelect = document.getElementById("register-account-type");
+      const staffFields = document.getElementById("staff-register-fields");
+      if (accountTypeSelect && staffFields) {
+        const syncStaffFields = () => {
+          staffFields.classList.toggle("hidden", accountTypeSelect.value !== "staff");
+        };
+        accountTypeSelect.addEventListener("change", syncStaffFields);
+        syncStaffFields();
+      }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>\n  <script src="app.js"></script>
+<div id="announcement-image-modal" class="media-lightbox hidden" role="dialog" aria-modal="true" aria-label="Expanded announcement image"><button type="button" class="lightbox-close" data-close-lightbox aria-label="Close">×</button><img id="announcement-image-expanded" alt="Expanded announcement" /></div>
+<div id="manage-members-modal" class="manage-members-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="manage-members-title"><section class="manage-members-dialog"><button type="button" class="manage-members-close" data-close-manage-members aria-label="Close">×</button><h2 id="manage-members-title">Manage group members</h2><div id="manage-members-body"></div></section></div>
+</div>
+</body>
+</html>
